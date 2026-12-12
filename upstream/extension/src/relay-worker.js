@@ -1,6 +1,6 @@
 // Only an explicit browser context-menu gesture arms a tab.
 chrome.runtime.onInstalled.addListener(() => {
-  chrome.contextMenus.create({id:'relay-toggle', title:'Gemini Relay · 开启 / 关闭本页接收',
+  chrome.contextMenus.create({id:'relay-toggle', title:'Agent-Gemini-Web-Bridge-MCP · 开启 / 关闭本页接收',
     contexts:['page','editable'],documentUrlPatterns:['https://gemini.google.com/*']})
 })
 chrome.contextMenus.onClicked.addListener(async (info,tab) => {

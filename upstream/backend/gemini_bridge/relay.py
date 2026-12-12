@@ -63,7 +63,7 @@ async def ask(prompt: str, timeout: int = 90) -> str:
     with database() as db:
         tabs = db.execute("SELECT owner FROM beat").fetchall()
         if len(tabs)!=1:
-            raise RuntimeError("Arm exactly one Gemini Relay tab and wait for its heartbeat")
+            raise RuntimeError("Arm exactly one Agent-Gemini-Web-Bridge-MCP tab and wait for its heartbeat")
         if db.execute("SELECT 1 FROM job").fetchone():
             raise RuntimeError("Busy: only one request at a time")
         db.execute("INSERT INTO job VALUES(1,?,?,?,NULL,NULL,?)",(ident,prompt,tabs[0][0],deadline))
@@ -85,8 +85,8 @@ async def ask(prompt: str, timeout: int = 90) -> str:
 
 def main():
     from mcp.server.fastmcp import FastMCP
-    server=FastMCP("Gemini Relay")
-    server.tool(name="gemini_status",description="Count active Gemini Relay tabs and check queue occupancy.")(status)
+    server=FastMCP("Agent-Gemini-Web-Bridge-MCP")
+    server.tool(name="gemini_status",description="Count active Agent-Gemini-Web-Bridge-MCP tabs and check queue occupancy.")(status)
     server.tool(name="ask_gemini")(ask)
     server.run(transport="stdio")
 

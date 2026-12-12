@@ -1,4 +1,4 @@
-# Gemini Relay
+# Agent-Gemini-Web-Bridge-MCP
 **Codex → Gemini Web → 本机项目** · Windows / Chrome · MIT · 实验版
 Codex 可通过 MCP-ChatBridge 在已登录的 Chrome 里向 Gemini 提问。Gemini 操作项目仍由 Gemini Bridge 单独配对和审批。非 Google 或 OpenAI 官方项目。
 ## Windows 复用 Chrome 登录状态
@@ -10,7 +10,7 @@ uv pip install --python .venv\Scripts\python.exe -r chatbridge\requirements-visi
 ```
 在 Codex 用户配置中添加或替换以下段落，把 C:\repo 改为实际仓库目录。
 ```toml
-[mcp_servers.gemini_relay]
+[mcp_servers.Agent-Gemini-Web-Bridge-MCP]
 command = 'C:\repo\.venv\Scripts\python.exe'
 args = ['C:\repo\chatbridge\relay_server.py']
 tool_timeout_sec = 150
@@ -29,20 +29,20 @@ tool_timeout_sec = 150
 ## 安装
 需要 Windows、Chrome、Node.js 22 和 PowerShell。先查看安装脚本。上游安装器可下载 uv、Python 依赖和 cloudflared，注册当前用户的 Native Messaging 主机，添加用户 PATH 和桌面快捷方式。
 ```powershell
-git clone https://github.com/chenzhui/Gemini-Relay.git
-Set-Location Gemini-Relay
+git clone https://github.com/chenzhui/Agent-Gemini-Web-Bridge-MCP.git
+Set-Location Agent-Gemini-Web-Bridge-MCP
 ./install.ps1
 ```
 **已有 Gemini Bridge 的用户**：本项目复用同名主机及安装目录，会替换上游程序、扩展目录和注册信息。先退出桌面伴侣、禁用旧扩展，将本机 GeminiBridge 状态目录备份到私密位置，再用 `./install.ps1 -UpgradeBridge`。不要同时启用两个扩展。旧版审批策略可能保留，逐项检查。回退时退出程序、移除本扩展并用上游原版本重新安装和恢复备份。
-1. 在 Chrome 扩展管理页启用开发者模式，加载已解包目录 `%LOCALAPPDATA%\GeminiBridge\extension\chromium`。扩展 ID 应为 `hneglilhengdkdkclbindjcfafmgigef`。扩展保留上游面板，右键菜单新增 Gemini Relay。
+1. 在 Chrome 扩展管理页启用开发者模式，加载已解包目录 `%LOCALAPPDATA%\GeminiBridge\extension\chromium`。扩展 ID 应为 `hneglilhengdkdkclbindjcfafmgigef`。扩展保留上游面板，右键菜单新增 Agent-Gemini-Web-Bridge-MCP。
 2. 给 Codex 的用户 config.toml 添加下方配置。先在 PowerShell 用 `$env:LOCALAPPDATA` 确认实际路径，再替换 USER。其他 stdio 客户端使用相同的 command 和 args。重启客户端。
 ```toml
-[mcp_servers.gemini_relay]
+[mcp_servers.Agent-Gemini-Web-Bridge-MCP]
 command = 'C:\Users\USER\AppData\Local\GeminiBridge\install\venv\Scripts\python.exe'
 args = ["-m", "gemini_bridge.relay"]
 tool_timeout_sec = 150
 ```
-3. 浏览器打开 [Gemini](https://gemini.google.com/app)，自行登录，使用新对话，清空附件和草稿。右键页面空白处，选择 **Gemini Relay · 开启 / 关闭本页接收**。保持页面在前台。点击右下角状态按钮可停止接收，刷新后需重新开启。
+3. 浏览器打开 [Gemini](https://gemini.google.com/app)，自行登录，使用新对话，清空附件和草稿。右键页面空白处，选择 **Agent-Gemini-Web-Bridge-MCP · 开启 / 关闭本页接收**。保持页面在前台。点击右下角状态按钮可停止接收，刷新后需重新开启。
 4. 让 Codex 先调用 `gemini_status`。收到 `tabs: 1` 且 `busy: false` 后，调用 `ask_gemini`，参数示例为 `{"prompt":"请只回复 RELAY_OK","timeout":90}`。核对页面和客户端是否都出现同一回答。默认 90 秒，范围 5–300 秒，长任务需相应提高客户端超时。
 5. 若还要操作项目，打开桌面伴侣，参考[上游配对说明](upstream/README.zh-CN.md)添加独立测试目录、启动隧道、在 Gemini 自定义应用中连接 MCP。首次授权由本人完成。建议读取只放行测试目录，写入、删除和命令逐次审批。不要把整个主目录注册成项目。
 6. 在测试目录手动创建一个带随机词的 hello.txt。在 Gemini 会话用浮窗「激活工具」或 @ 绑定本机连接。再让 Codex 调用 ask_gemini，要求只读取该测试项目的 hello.txt 并返回内容。不要把随机词写进问题。对照本机活动日志和文件内容验证第二条通道。网页每次新对话可能需要重新激活。若网页要求人工确认，自己检查并决定。

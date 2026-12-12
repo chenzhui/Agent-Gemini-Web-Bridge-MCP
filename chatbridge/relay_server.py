@@ -1,4 +1,4 @@
-"""Text-only Gemini Relay for an existing visible Chrome instance on Windows."""
+"""Text-only Agent-Gemini-Web-Bridge-MCP for an existing visible Chrome instance on Windows."""
 import json
 import os
 from pathlib import Path
@@ -91,7 +91,7 @@ class VisibleGemini(server.GeminiBridge):
         })()"""
 
 server.BRIDGES["gemini"] = VisibleGemini(profile_dir=PROFILE)
-app = FastMCP("Gemini Relay", lifespan=server.app_lifespan)
+app = FastMCP("Agent-Gemini-Web-Bridge-MCP", lifespan=server.app_lifespan)
 
 @app.tool()
 async def ask_gemini(prompt: str = "", action: Literal["ask","status","last_response","close","new_chat"] = "ask",
