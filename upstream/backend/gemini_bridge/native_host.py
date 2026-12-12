@@ -14,7 +14,7 @@ from .settings import read_json, state_dir
 from .workspace_admin import WorkspaceError, native_add, native_remove, native_workspace_request
 from .path_reveal import RevealError, desktop_available, pick_directory, picker_available, show_target
 
-MAX_REQUEST = 8192
+MAX_REQUEST = 512 * 1024
 MAX_REPLY = 1024 * 1024 - 1
 
 
@@ -233,7 +233,16 @@ def serve_frames(source, out):
         except (ValueError, RecursionError):
             send(out, error("invalid_json", t("native.invalid_json", directory=state_dir())))
             continue
-        send(out, dispatch(request))
+        if isinstance(request, dict) and request.get("op") in ("relay.poll","relay.stop","relay.result"):
+            from .relay import exchange
+            try:
+                send(out, exchange(request))
+            except (ValueError,sqlite3.Error,OSError):
+                send(out, {"error":"relay unavailable"})
+        elif length > 8192:
+            send(out, error("too_large","Request exceeds 8 KiB"))
+        else:
+            send(out, dispatch(request))
 
 
 def main():
