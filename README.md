@@ -1,7 +1,25 @@
 # Gemini Relay
 **Codex → Gemini Web → 本机项目** · Windows / Chrome · MIT · 实验版
-一个 Chrome 扩展，两条 MCP 通道。让支持 stdio MCP 的客户端向指定的 Gemini 网页会话提问，同时保留 Gemini Bridge 的本地项目工具和审批面板。非 Google 或 OpenAI 官方项目。
-> 当前状态：通过真实 MCP stdio、Native Messaging 帧和 Chrome 模拟页面测试。未完成登录状态下 Gemini 网页的端到端测试。页面改版、账号功能、语言和模型模式都可能影响结果。请先用空白测试项目，不要用于无人值守操作。
+Codex 可通过 MCP-ChatBridge 在已登录的 Chrome 里向 Gemini 提问。Gemini 操作项目仍由 Gemini Bridge 单独配对和审批。非 Google 或 OpenAI 官方项目。
+## Windows 复用 Chrome 登录状态
+在仓库根目录运行以下命令。若已按同样参数启动 Chrome，跳过最后一行。
+```powershell
+uv venv --python 3.13 .venv
+uv pip install --python .venv\Scripts\python.exe -r chatbridge\requirements-visible.txt
+& "C:\Program Files\Google\Chrome\Application\chrome.exe" --remote-debugging-port=9222 --user-data-dir="$env:USERPROFILE\.gemini\visible-chrome"
+```
+在 Codex 用户配置中添加或替换以下段落，把 C:\repo 改为实际仓库目录。
+```toml
+[mcp_servers.gemini_relay]
+command = 'C:\repo\.venv\Scripts\python.exe'
+args = ['C:\repo\chatbridge\relay_server.py']
+tool_timeout_sec = 150
+```
+调用 ask_gemini，传入 action="status" 检查连接，然后用 action="ask" 和 prompt 提问。超时后先用 action="last_response" 读取，避免重复发送。action="close" 断开连接并尝试关闭 Relay 创建的 Gemini 页。请将这个标签页留给 Relay。无需加载提问扩展。
+只支持以上 Chrome 路径、资料目录和本机 127.0.0.1:9222。调试端口允许本机其他进程控制浏览器，请勿转发或对外开放。登录失效时需自行登录。已实测两次短文本回答，长文、复杂排版和反向工具调用尚未联调。上游独立浏览器模式的 Unix 文件锁测试在 Windows 上未通过。
+问答代码来自 [halochamp/MCP-ChatBridge](https://github.com/halochamp/MCP-ChatBridge/tree/39553c472c9f18a613a66d703b9b5604cb780d15)，保留 [MIT 许可](chatbridge/LICENSE)。Relay 复用其会话流程，限定到新建标签页，只提取最后一条模型正文。
+## 可选的扩展模式
+以下是旧版提问扩展和反向项目工具的说明。扩展提问仍处于实验阶段，真实网页回传曾超时。安装时请保留上面的 MCP 配置。
 ## 两条通道有什么不同
 | 方向 | 调用路径 | 启用条件 |
 | --- | --- | --- |
